@@ -115,6 +115,13 @@ public class Asociado {
         }
         this.saldoAportes -= monto;
     }
+    
+    public void depositarAporte(double monto) {
+    if (monto <= 0) {
+        throw new IllegalArgumentException("El monto del aporte debe ser mayor que cero.");
+    }
+    this.saldoAportes += monto;
+}
 
     @Override
     public boolean equals(Object obj) {
