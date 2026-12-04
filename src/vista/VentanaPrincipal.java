@@ -81,6 +81,7 @@ public class VentanaPrincipal extends JFrame {
         pestanas.addTab("Sucursales", crearPanelSucursales());
         pestanas.addTab("Asociados", crearPanelAsociados());
         pestanas.addTab("Aportes", crearPanelAportes());
+        pestanas.addTab("Reportes", crearPanelReportes());
 
         add(pestanas, BorderLayout.CENTER);
 
@@ -91,6 +92,7 @@ public class VentanaPrincipal extends JFrame {
         cargarTablaSucursales();
         cargarComboSucursales();
         cargarTablaAsociados();
+        cargarComboSucursalesReporte();
     }
 
     // ==================== PANEL DE SUCURSALES ====================
@@ -632,5 +634,106 @@ public class VentanaPrincipal extends JFrame {
         SwingUtilities.invokeLater(() -> {
             new VentanaPrincipal().setVisible(true);
         });
+    }
+    
+    // Componentes de la pestaña Reportes (Reporte 1: Asociados por sucursal)
+    private JComboBox<Sucursal> cmbSucursalReporte;
+    private JTable tablaReporteAsociados;
+    private DefaultTableModel modeloTablaReporteAsociados;
+    private JLabel lblTotalAportesSucursal;
+    
+ 
+    
+    //  PANEL DE REPORTES (REPORTE 1) 
+
+    private JPanel crearPanelReportes() {
+        JPanel panelPrincipal = new JPanel(new BorderLayout(10, 10));
+        panelPrincipal.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+
+        JPanel panelFiltro = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 8));
+        panelFiltro.setBorder(BorderFactory.createTitledBorder("Reporte 1: Asociados por Sucursal"));
+
+        panelFiltro.add(new JLabel("Sucursal:"));
+        cmbSucursalReporte = new JComboBox<>();
+        panelFiltro.add(cmbSucursalReporte);
+
+        JButton btnGenerarReporte = new JButton("Generar Reporte");
+        JButton btnLimpiarReporte = new JButton("Limpiar");
+        panelFiltro.add(btnGenerarReporte);
+        panelFiltro.add(btnLimpiarReporte);
+
+        panelPrincipal.add(panelFiltro, BorderLayout.NORTH);
+
+        modeloTablaReporteAsociados = new DefaultTableModel(
+                new Object[]{"Cédula", "Nombre", "N° Asociado", "Saldo Aportes (₡)"}, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+
+        tablaReporteAsociados = new JTable(modeloTablaReporteAsociados);
+        JScrollPane scrollTabla = new JScrollPane(tablaReporteAsociados);
+        scrollTabla.setBorder(BorderFactory.createTitledBorder("Detalle de Asociados de la Sucursal"));
+        panelPrincipal.add(scrollTabla, BorderLayout.CENTER);
+
+        JPanel panelResumen = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 6));
+        lblTotalAportesSucursal = new JLabel("Total Aportes en Sucursal: ₡ 0.00");
+        lblTotalAportesSucursal.setFont(lblTotalAportesSucursal.getFont().deriveFont(Font.BOLD, 14f));
+        panelResumen.add(lblTotalAportesSucursal);
+        panelPrincipal.add(panelResumen, BorderLayout.SOUTH);
+
+        btnGenerarReporte.addActionListener(e -> accionGenerarReportePorSucursal());
+        btnLimpiarReporte.addActionListener(e -> {
+            modeloTablaReporteAsociados.setRowCount(0);
+            lblTotalAportesSucursal.setText("Total Aportes en Sucursal: ₡ 0.00");
+        });
+
+        return panelPrincipal;
+    }
+
+    private void cargarComboSucursalesReporte() {
+        DefaultComboBoxModel<Sucursal> modeloCombo = new DefaultComboBoxModel<>();
+        for (Sucursal s : controlador.listarSucursales()) {
+            modeloCombo.addElement(s);
+        }
+        cmbSucursalReporte.setModel(modeloCombo);
+    }
+
+    private void accionGenerarReportePorSucursal() {
+        Sucursal seleccionada = (Sucursal) cmbSucursalReporte.getSelectedItem();
+        if (seleccionada == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Seleccione una sucursal para generar el reporte.",
+                    "Validación",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        try {
+            modeloTablaReporteAsociados.setRowCount(0);
+            double sumaAportes = 0.0;
+
+            for (Asociado a : controlador.obtenerAsociadosPorSucursal(seleccionada.getCodigo())) {
+                modeloTablaReporteAsociados.addRow(new Object[]{
+                    a.getCedula(),
+                    a.getNombre(),
+                    a.getNumeroAsociado(),
+                    String.format("%.2f", a.getSaldoAportes())
+                });
+                sumaAportes += a.getSaldoAportes();
+            }
+
+            lblTotalAportesSucursal.setText(String.format("Total Aportes en Sucursal: ₡ %.2f", sumaAportes));
+
+            if (modeloTablaReporteAsociados.getRowCount() == 0) {
+                JOptionPane.showMessageDialog(this,
+                        "La sucursal seleccionada no tiene asociados registrados.",
+                        "Sin datos",
+                        JOptionPane.INFORMATION_MESSAGE);
+            }
+        } catch (IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Validación", JOptionPane.WARNING_MESSAGE);
+        }
     }
 }
