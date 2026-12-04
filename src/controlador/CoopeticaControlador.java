@@ -11,6 +11,7 @@ import java.util.List;
 import modelo.Asociado;
 import modelo.Sucursal;
 import persistencia.GestorPersistencia;
+import java.util.Iterator;
 /**
  *
  * Controlador principal de negocio para CoopeTica R.L.
@@ -164,5 +165,42 @@ public class CoopeticaControlador {
         }
         asociado.retirarAporte(monto);
         persistencia.guardarAsociados(asociados);
+    }
+    
+    /**
+     * Obtiene la lista de asociados que pertenecen a una sucursal específica,
+     * recorriendo la colección de asociados mediante un Iterator.
+     *
+     * @param codigoSucursal código identificador de la sucursal
+     * @return lista de asociados pertenecientes a la sucursal indicada
+     * @throws IllegalArgumentException si el código está vacío o la sucursal no existe
+     */
+    public List<Asociado> obtenerAsociadosPorSucursal(String codigoSucursal) {
+        if (codigoSucursal == null || codigoSucursal.trim().isEmpty()) {
+            throw new IllegalArgumentException("Debe seleccionar o indicar una sucursal.");
+        }
+
+        String codigoLimpio = codigoSucursal.trim();
+        Sucursal sucursalBuscada = null;
+        for (Sucursal s : sucursales) {
+            if (s.getCodigo().equalsIgnoreCase(codigoLimpio)) {
+                sucursalBuscada = s;
+                break;
+            }
+        }
+
+        if (sucursalBuscada == null) {
+            throw new IllegalArgumentException("No existe una sucursal con el código: " + codigoLimpio);
+        }
+
+        List<Asociado> filtrados = new ArrayList<>();
+        Iterator<Asociado> iterador = asociados.iterator();
+        while (iterador.hasNext()) {
+            Asociado actual = iterador.next();
+            if (actual.getSucursal() != null && actual.getSucursal().equals(sucursalBuscada)) {
+                filtrados.add(actual);
+            }
+        }
+        return filtrados;
     }
 }
