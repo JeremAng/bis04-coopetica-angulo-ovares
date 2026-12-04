@@ -29,6 +29,8 @@ import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 import modelo.Asociado;
 import modelo.Sucursal;
+import javax.swing.JFileChooser;
+import java.io.File;
 
 /**
  * Ventana principal de escritorio para el sistema CoopeTica R.L.
@@ -76,6 +78,14 @@ public class VentanaPrincipal extends JFrame {
         setSize(920, 600);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
+        
+        JButton btnCargarArchivo = new JButton("Cargar Datos desde Archivo...");
+        btnCargarArchivo.addActionListener(e -> accionCargarDatosConFileChooser());
+
+        JPanel panelSuperior = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        panelSuperior.add(btnCargarArchivo);
+
+        add(panelSuperior, BorderLayout.NORTH);
 
         pestanas = new JTabbedPane();
         pestanas.addTab("Sucursales", crearPanelSucursales());
@@ -734,6 +744,32 @@ public class VentanaPrincipal extends JFrame {
             }
         } catch (IllegalArgumentException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Validación", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+    
+    private void accionCargarDatosConFileChooser() {
+        JFileChooser selector = new JFileChooser();
+        selector.setDialogTitle("Seleccionar archivo de datos");
+        selector.setFileSelectionMode(JFileChooser.FILES_ONLY);
+
+        int resultado = selector.showOpenDialog(this);
+        if (resultado == JFileChooser.APPROVE_OPTION) {
+            File archivoSeleccionado = selector.getSelectedFile();
+            try {
+                int cantidad = controlador.cargarDatosDesdeArchivo(archivoSeleccionado);
+                refrescarTodo();
+                JOptionPane.showMessageDialog(this,
+                        "Proceso finalizado. Registros nuevos importados: " + cantidad,
+                        "Carga de Datos",
+                        JOptionPane.INFORMATION_MESSAGE);
+            } catch (IllegalArgumentException ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "Validación de Archivo", JOptionPane.WARNING_MESSAGE);
+            } catch (IOException ex) {
+                JOptionPane.showMessageDialog(this,
+                        "Error al leer o guardar los datos:\n" + ex.getMessage(),
+                        "Error de Archivo",
+                        JOptionPane.ERROR_MESSAGE);
+            }
         }
     }
 }
