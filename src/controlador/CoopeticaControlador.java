@@ -12,6 +12,10 @@ import modelo.Asociado;
 import modelo.Sucursal;
 import persistencia.GestorPersistencia;
 import java.util.Iterator;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
 /**
  *
  * Controlador principal de negocio para CoopeTica R.L.
@@ -202,5 +206,79 @@ public class CoopeticaControlador {
             }
         }
         return filtrados;
+    }
+    
+    /**
+     * Carga sucursales y/o asociados desde un archivo de texto seleccionado por el usuario.
+     * Soporta líneas con formato de sucursal (codigo|nombre) o de asociado
+     * (cedula|nombre|numeroAsociado|codigoSucursal|saldoAportes), evitando duplicados.
+     *
+     * @param archivo archivo seleccionado mediante JFileChooser
+     * @return cantidad de registros nuevos importados exitosamente
+     * @throws IllegalArgumentException si el archivo es nulo o no existe
+     * @throws IOException si ocurre un error de lectura o guardado
+     */
+    public int cargarDatosDesdeArchivo(File archivo) throws IOException {
+        if (archivo == null || !archivo.exists() || !archivo.isFile()) {
+            throw new IllegalArgumentException("Debe seleccionar un archivo de texto válido.");
+        }
+
+        int importados = 0;
+        boolean huboSucursalesNuevas = false;
+        boolean huboAsociadosNuevos = false;
+
+        try (BufferedReader br = new BufferedReader(new FileReader(archivo))) {
+            String linea;
+            while ((linea = br.readLine()) != null) {
+                linea = linea.trim();
+                if (linea.isEmpty() || linea.startsWith("#")) {
+                    continue;
+                }
+
+                String[] partes = linea.split("\\|");
+                if (partes.length == 2) {
+                    String codigo = partes[0].trim();
+                    String nombre = partes[1].trim();
+                    Sucursal candidata = new Sucursal(codigo, nombre);
+                    if (!codigo.isEmpty() && !nombre.isEmpty() && !sucursales.contains(candidata)) {
+                        sucursales.add(candidata);
+                        importados++;
+                        huboSucursalesNuevas = true;
+                    }
+                } else if (partes.length == 5) {
+                    String cedula = partes[0].trim();
+                    String nombre = partes[1].trim();
+                    String numAsociado = partes[2].trim();
+                    String codSucursal = partes[3].trim();
+                    double saldo = Double.parseDouble(partes[4].trim());
+
+                    Sucursal sucursalEncontrada = buscarSucursal(codSucursal);
+                    Asociado candidato = new Asociado(cedula, nombre, numAsociado, sucursalEncontrada, saldo);
+
+                    if (sucursalEncontrada != null
+                            && !cedula.isEmpty()
+                            && !nombre.isEmpty()
+                            && !numAsociado.isEmpty()
+                            && saldo >= 0
+                            && !asociados.contains(candidato)
+                            && !existeNumeroAsociado(numAsociado)) {
+                        asociados.add(candidato);
+                        importados++;
+                        huboAsociadosNuevos = true;
+                    }
+                }
+            }
+        } catch (NumberFormatException ex) {
+            throw new IllegalArgumentException("El archivo contiene un saldo numérico inválido.");
+        }
+
+        if (huboSucursalesNuevas) {
+           persistencia.guardarSucursales(sucursales);
+        }
+        if (huboAsociadosNuevos) {
+            persistencia.guardarAsociados(asociados);
+        }
+
+        return importados;
     }
 }
