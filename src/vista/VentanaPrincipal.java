@@ -79,13 +79,19 @@ public class VentanaPrincipal extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         
+        JPanel panelSuperior = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+
+        JButton btnModuloFinanciero = new JButton("Módulo Cuentas y Préstamos");
+        btnModuloFinanciero.addActionListener(e -> abrirVentanaModuloB());
+        panelSuperior.add(btnModuloFinanciero);
+
         JButton btnCargarArchivo = new JButton("Cargar Datos desde Archivo...");
         btnCargarArchivo.addActionListener(e -> accionCargarDatosConFileChooser());
-
-        JPanel panelSuperior = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         panelSuperior.add(btnCargarArchivo);
 
         add(panelSuperior, BorderLayout.NORTH);
+        
+        
 
         pestanas = new JTabbedPane();
         pestanas.addTab("Sucursales", crearPanelSucursales());
@@ -772,4 +778,21 @@ public class VentanaPrincipal extends JFrame {
             }
         }
     }
+    private VentanaModuloB ventanaModuloB;
+
+private void abrirVentanaModuloB() {
+    if (ventanaModuloB == null || !ventanaModuloB.isDisplayable()) {
+        ventanaModuloB = new VentanaModuloB();
+        ventanaModuloB.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        ventanaModuloB.setLocationRelativeTo(this);
+        ventanaModuloB.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                refrescarTodo();
+            }
+        });
+    }
+    ventanaModuloB.setVisible(true);
+    ventanaModuloB.toFront();
+}
 }
