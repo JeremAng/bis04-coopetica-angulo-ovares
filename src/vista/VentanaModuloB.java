@@ -125,7 +125,7 @@ public class VentanaModuloB extends JFrame {
         setTitle("CoopeTica R.L. — Módulo B | Servicios Financieros");
         setSize(1120, 700);
         setMinimumSize(new Dimension(980, 620));
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
         getContentPane().setBackground(BG_APP);
         setLayout(new BorderLayout());
