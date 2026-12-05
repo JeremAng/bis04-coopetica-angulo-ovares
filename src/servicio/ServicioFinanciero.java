@@ -10,6 +10,8 @@ import modelo.Cuenta;
 import modelo.CuentaAhorro;
 import modelo.CuentaCorriente;
 import modelo.Prestamo;
+import java.io.IOException;
+import persistencia.PersistenciaFinanciera;
 
 /**
  * Servicio que gestiona las operaciones financieras de CoopeTica R.L.:
@@ -22,6 +24,7 @@ public class ServicioFinanciero {
 
     private final Map<String, Cuenta> cuentas;
     private final List<Prestamo> prestamos;
+    private final PersistenciaFinanciera persistencia;
 
     /**
      * Inicializa las estructuras en memoria para cuentas y préstamos.
@@ -29,6 +32,7 @@ public class ServicioFinanciero {
     public ServicioFinanciero() {
         this.cuentas = new HashMap<>();
         this.prestamos = new ArrayList<>();
+        this.persistencia = new PersistenciaFinanciera();
     }
 
     /**
@@ -207,6 +211,39 @@ public class ServicioFinanciero {
             sb.append(String.format("Monto principal total colocado: ₡%.2f\n", totalMontoPrincipal));
         }
         return sb.toString();
+    }
+    /**
+     * Guarda el estado actual de cuentas, préstamos y cuotas en los archivos de texto.
+     *
+     * @throws IOException si ocurre un error al escribir los archivos en disco.
+     */
+    public void guardarEnArchivos() throws IOException {
+        persistencia.guardarCuentas(getListaCuentas());
+        persistencia.guardarPrestamos(prestamos);
+    }
+    
+    /**
+     * Carga las cuentas, préstamos y cuotas almacenados en disco mediante PersistenciaFinanciera.
+     *
+     * @throws IOException si ocurre un error al leer los archivos de datos.
+     */
+    public void cargarDesdeArchivos() throws IOException {
+        cuentas.clear();
+        prestamos.clear();
+
+        for (Cuenta c : persistencia.cargarCuentas()) {
+            cuentas.put(c.getNumeroCuenta(), c);
+        }
+
+        prestamos.addAll(persistencia.cargarPrestamos());
+    }
+
+    public void guardarCambiosCuentas() throws IOException {
+        persistencia.guardarCuentas(getListaCuentas());
+    }
+
+    public void guardarCambiosPrestamos() throws IOException {
+        persistencia.guardarPrestamos(prestamos);
     }
 
     public List<Cuenta> getListaCuentas() {

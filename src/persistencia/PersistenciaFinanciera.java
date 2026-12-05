@@ -29,7 +29,7 @@ public class PersistenciaFinanciera {
     private static final String ARCHIVO_PRESTAMOS = CARPETA_DATOS + File.separator + "prestamos.txt";
     private static final String ARCHIVO_CUOTAS = CARPETA_DATOS + File.separator + "cuotas.txt";
     private static final String SEPARADOR = "|";
-
+    
     public PersistenciaFinanciera() {
         File carpeta = new File(CARPETA_DATOS);
         if (!carpeta.exists()) {
