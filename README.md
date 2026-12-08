@@ -1,7 +1,7 @@
 # Sistema de gestión de CoopeTica R.L. - BIS04 Programación II
 
 # Integrantes
-- Jeremy Angulo Ovares - Carné 1
+- Jeremy Angulo Ovares - C00125629
 - Abby Daniel Mendez Alvarez - Carné 2
 
 # Descripción del sistema
@@ -18,4 +18,4 @@ Sistema de escritorio desarrollado en Java para centralizar la gestión de sucur
 4. Presionar **F6** (o clic derecho sobre el proyecto > **Run**) para compilar y abrir la ventana principal.
 
 # Estado del proyecto
-- En desarrollo (estructura inicial configurada).
+- Finalizado
